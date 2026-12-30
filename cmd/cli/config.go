@@ -170,6 +170,7 @@ func (conf *DsnetConfig) AddPeer(peer lib.Peer) error {
 		PublicKey:    peer.PublicKey,
 		PrivateKey:   peer.PrivateKey,
 		PresharedKey: peer.PresharedKey,
+		Paused:       peer.Paused,
 	}
 
 	conf.Peers = append(conf.Peers, newPeerConfig)

@@ -393,3 +393,17 @@ func TestAddPeerHostnameRFC1123(t *testing.T) {
 		}
 	}
 }
+
+// Regenerate removes a peer and adds it back with new keys, which unpaused it
+func TestAddPeerKeepsPaused(t *testing.T) {
+	conf := testDsnetConfig(t)
+	peer := testLibPeer(t, "paused", "alice", net.IP{10, 0, 0, 2})
+	peer.Paused = true
+
+	if err := conf.AddPeer(peer); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !conf.Peers[0].Paused {
+		t.Fatal("Paused should be carried over")
+	}
+}
