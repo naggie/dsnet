@@ -25,6 +25,6 @@ set interfaces wireguard wg0 peer {{ .Server.PrivateKey.PublicKey.Key }} allowed
 set interfaces wireguard wg0 peer {{ .Server.PrivateKey.PublicKey.Key }} allowed-ips {{ .Server.Network6.IPNet.IP }}/{{ .CidrSize6  }}
 {{ end -}}
 {{ range .Server.Networks -}}
-set interfaces wireguard wg0 peer {{ .Server.PrivateKey.PublicKey.Key }} allowed-ips {{ . }}
+set interfaces wireguard wg0 peer {{ $.Server.PrivateKey.PublicKey.Key }} allowed-ips {{ . }}
 {{ end -}}
 commit; save

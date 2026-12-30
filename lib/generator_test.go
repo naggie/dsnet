@@ -374,3 +374,27 @@ func TestAsciiPeerConfigJSON(t *testing.T) {
 		}
 	}
 }
+
+// a range over Networks changes what . is
+func TestAsciiPeerConfigServerNetworks(t *testing.T) {
+	peer, server := testPeerAndServer(t)
+	for _, cidr := range []string{"192.168.10.0/24", "192.168.20.0/24"} {
+		_, ipNet, err := net.ParseCIDR(cidr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		server.Networks = append(server.Networks, JSONIPNet{IPNet: *ipNet})
+	}
+	for _, peerType := range []string{"wg-quick", "vyatta", "nixos", "routeros"} {
+		buf, err := AsciiPeerConfig(peer, peerType, server)
+		if err != nil {
+			t.Errorf("%s: %v", peerType, err)
+			continue
+		}
+		for _, n := range server.Networks {
+			if !strings.Contains(buf.String(), n.String()) {
+				t.Errorf("%s: lacks %s", peerType, n.String())
+			}
+		}
+	}
+}
