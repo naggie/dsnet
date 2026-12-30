@@ -215,6 +215,10 @@ func planRoutes(existing []netlink.Route, wanted map[string]net.IPNet) ([]net.IP
 	toDelete := make([]netlink.Route, 0)
 
 	for _, route := range existing {
+		// a default route. Go before 1.19 panics on printing it
+		if route.Dst == nil {
+			continue
+		}
 		if _, ok := wanted[route.Dst.String()]; ok {
 			present[route.Dst.String()] = true
 		} else if route.Protocol == dsnetRouteProtocol {
