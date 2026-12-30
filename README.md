@@ -54,7 +54,7 @@ It works on AMD64 based linux and also ARMv5.
 
     Flags:
       -h, --help            help for this command
-          --output string   config file format: vyatta/wg-quick/nixos (default "wg-quick")
+          --output string   config file format: vyatta/wg-quick/nixos/routeros, or json for all of them (default "wg-quick")
 
     Use "dsnet [command] --help" for more information about a command.
 
@@ -228,6 +228,9 @@ To change the config file format, set the following environment variables:
 * `DSNET_OUTPUT=wg-quick`
 * `DSNET_OUTPUT=nixos`
 * `DSNET_OUTPUT=routeros`
+* `DSNET_OUTPUT=json`: all of the above, as a JSON object of each config by the
+  name of its format. For programs that wrap dsnet, as the keys are only given
+  once
 
 Example vyatta output:
 

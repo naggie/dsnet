@@ -1,6 +1,7 @@
 package lib
 
 import (
+	"encoding/json"
 	"net"
 	"strings"
 	"testing"
@@ -346,5 +347,30 @@ func TestClientMTU(t *testing.T) {
 				t.Fatalf("expected %q in:\n%s", tt.line, buf.String())
 			}
 		})
+	}
+}
+
+func TestAsciiPeerConfigJSON(t *testing.T) {
+	peer, server := testPeerAndServer(t)
+	buf, err := AsciiPeerConfig(peer, "json", server)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var configs map[string]string
+	if err := json.Unmarshal(buf.Bytes(), &configs); err != nil {
+		t.Fatal(err)
+	}
+	if len(configs) != 4 {
+		t.Errorf("got %d configs, want 4", len(configs))
+	}
+	// each the same as when asked for alone, so all with the same keys
+	for _, peerType := range []string{"wg-quick", "vyatta", "nixos", "routeros"} {
+		want, err := AsciiPeerConfig(peer, peerType, server)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if configs[peerType] != want.String() {
+			t.Errorf("%s: got %q, want %q", peerType, configs[peerType], want)
+		}
 	}
 }

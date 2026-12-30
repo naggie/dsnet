@@ -224,7 +224,7 @@ var (
 
 func init() {
 	// Flags.
-	rootCmd.PersistentFlags().String("output", "wg-quick", "config file format: vyatta/wg-quick/nixos")
+	rootCmd.PersistentFlags().String("output", "wg-quick", "config file format: vyatta/wg-quick/nixos/routeros, or json for all of them")
 	addCmd.Flags().StringVar(&owner, "owner", "", "owner of the new peer")
 	addCmd.Flags().StringVar(&description, "description", "", "description of the new peer")
 	addCmd.Flags().StringVar(&ipv4, "ipv4", "", "IPv4 address for the new peer instead of the lowest free one")

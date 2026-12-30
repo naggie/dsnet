@@ -2,6 +2,7 @@ package lib
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"text/template"
@@ -78,6 +79,25 @@ func GetWGPeerTemplate(peer Peer, peerType PeerType, server Server) (*bytes.Buff
 	return &templateBuff, nil
 }
 
+// jsonPeerConfigs returns a JSON object of the config in every format, by the
+// name of the format. The keys are only ever given once, so they cannot be
+// asked for one at a time.
+func jsonPeerConfigs(peer Peer, server Server) (*bytes.Buffer, error) {
+	configs := map[string]string{}
+	for _, peerType := range []string{"wg-quick", "vyatta", "nixos", "routeros"} {
+		config, err := AsciiPeerConfig(peer, peerType, server)
+		if err != nil {
+			return nil, err
+		}
+		configs[peerType] = config.String()
+	}
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(configs); err != nil {
+		return nil, err
+	}
+	return &buf, nil
+}
+
 func AsciiPeerConfig(peer Peer, peerType string, server Server) (*bytes.Buffer, error) {
 	switch peerType {
 	case "wg-quick":
@@ -88,6 +108,8 @@ func AsciiPeerConfig(peer Peer, peerType string, server Server) (*bytes.Buffer, 
 		return GetWGPeerTemplate(peer, NixOS, server)
 	case "routeros":
 		return GetWGPeerTemplate(peer, RouterOS, server)
+	case "json":
+		return jsonPeerConfigs(peer, server)
 	default:
 		return nil, errors.New("unrecognised OUTPUT type")
 	}
